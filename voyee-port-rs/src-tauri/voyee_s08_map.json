@@ -1,0 +1,104 @@
+{
+  "_comment": "Voyee S08 over Bluetooth (presents as Nintendo Pro Controller 057E:2009). Every entry was measured from the controller's own reports with a guided per-button capture (no guessing). Compiled into the app via include_str!.",
+  "vid": 1406,
+  "pid": 8201,
+  "report_id": 48,
+  "report_len": 64,
+  "buttons": {
+    "Y": [
+      3,
+      0
+    ],
+    "X": [
+      3,
+      1
+    ],
+    "B": [
+      3,
+      2
+    ],
+    "A": [
+      3,
+      3
+    ],
+    "R": [
+      3,
+      6
+    ],
+    "ZR": [
+      3,
+      7
+    ],
+    "MINUS": [
+      4,
+      0
+    ],
+    "PLUS": [
+      4,
+      1
+    ],
+    "R3": [
+      4,
+      2
+    ],
+    "L3": [
+      4,
+      3
+    ],
+    "HOME": [
+      4,
+      4
+    ],
+    "CAPTURE": [
+      4,
+      5
+    ],
+    "DPAD_DOWN": [
+      5,
+      0
+    ],
+    "DPAD_UP": [
+      5,
+      1
+    ],
+    "DPAD_RIGHT": [
+      5,
+      2
+    ],
+    "DPAD_LEFT": [
+      5,
+      3
+    ],
+    "L": [
+      5,
+      6
+    ],
+    "ZL": [
+      5,
+      7
+    ]
+  },
+  "sticks": {
+    "left": [
+      6,
+      7,
+      8
+    ],
+    "right": [
+      9,
+      10,
+      11
+    ],
+    "encoding": "x = b0 | (b1 & 0x0F) << 8 ; y = (b1 >> 4) | (b2 << 4)",
+    "min": 0,
+    "max": 4095,
+    "center": 2049,
+    "y_up_is_high": true
+  },
+  "notes": {
+    "triggers": "ZL/ZR are digital (on/off), no analog value in the report.",
+    "back_paddles": "M1 reports the same bit as L, M2 the same bit as R (handled inside the controller).",
+    "constant_flag": "byte 4 bit 7 is always 1; ignore.",
+    "imu": "bytes 13-48 = motion sensor (3 samples), not used for Xbox output."
+  }
+}

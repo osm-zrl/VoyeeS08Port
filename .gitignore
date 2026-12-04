@@ -1,0 +1,20 @@
+# Rust / Tauri build output
+voyee-port-rs/src-tauri/target/
+voyee-port-rs/src-tauri/gen/schemas/
+
+# Release staging (upload these to GitHub Releases, don't commit them)
+release/
+
+# Prebuilt binaries belong in Releases, not in git
+*.exe
+*.zip
+
+# Local editor / assistant tooling
+.claude/
+.vscode/
+.idea/
+
+# OS clutter
+Thumbs.db
+desktop.ini
+.DS_Store

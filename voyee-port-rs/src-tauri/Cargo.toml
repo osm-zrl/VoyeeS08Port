@@ -1,0 +1,28 @@
+[package]
+name = "voyee-port"
+version = "1.0.0"
+description = "Voyee S08 Bluetooth to Xbox 360 bridge"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+hidapi = { version = "2", default-features = false, features = ["windows-native"] }
+vigem-client = "0.1"
+winreg = "0.55"
+windows-sys = { version = "0.59", features = ["Win32_System_Threading", "Win32_UI_Input_XboxController"] }
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Voyee Port</title>
+<link rel="icon" href="logo.png" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<canvas id="stars"></canvas>
+<!-- ============ title bar ============ -->
+<header class="titlebar" data-tauri-drag-region>
+  <div class="brand" data-tauri-drag-region>
+    <img class="logo" src="logo.png" alt="" draggable="false" data-tauri-drag-region />
+    <span class="brand-name" data-tauri-drag-region>Voyee <b>Port</b></span>
+    <span class="badge" data-tauri-drag-region>v1</span>
+  </div>
+  <div class="win-controls">
+    <button class="win-btn" id="win-min" title="Minimize to tray"><svg viewBox="0 0 12 12"><path d="M2 6h8" /></svg></button>
+    <button class="win-btn" id="win-max" title="Maximize"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" /></svg></button>
+    <button class="win-btn close" id="win-close" title="Close"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" /></svg></button>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- ============ sidebar ============ -->
+  <aside class="sidebar">
+    <div class="side-section-title">Your Controllers</div>
+    <button class="ctrl-card" data-go="overview">
+      <svg class="ctrl-mini" viewBox="0 0 400 260"><use href="#pad-shape" /></svg>
+      <div class="ctrl-meta">
+        <div class="ctrl-name">Voyee S08</div>
+        <div class="ctrl-sub">Profile: Default</div>
+      </div>
+      <div class="ctrl-right">
+        <div class="ctrl-batt" id="side-batt">--</div>
+        <svg class="bt-icon" viewBox="0 0 24 24"><path d="M7 7l10 10-5 5V2l5 5L7 17" /></svg>
+      </div>
+    </button>
+
+    <nav class="nav">
+      <div class="side-section-title">Controller Tools</div>
+      <button class="nav-item active" data-go="overview"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</button>
+      <button class="nav-item" data-go="live"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r=".8"/><circle cx="18" cy="13.5" r=".8"/></svg>Live Input</button>
+      <button class="nav-item" data-go="sticks"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg>Stick Tuning</button>
+      <div class="side-section-title">Profiles</div>
+      <button class="nav-item" data-go="mapping"><svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg>Button Mapping</button>
+      <button class="nav-item" data-go="device"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1.5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>Device Details</button>
+      <div class="side-section-title">Application</div>
+      <button class="nav-item" data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.6 14H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.6V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>Settings</button>
+      <button class="nav-item" data-go="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About &amp; Help</button>
+    </nav>
+
+    <div class="side-footer">
+      <div class="side-footer-title">Check your controller?</div>
+      <div class="side-footer-text">Test the virtual Xbox pad in Windows' own controller panel.</div>
+      <button class="btn outline full" id="open-joy">Open Windows Controller Test ↗</button>
+    </div>
+  </aside>
+
+  <!-- ============ main ============ -->
+  <main class="main">
+    <!-- OVERVIEW -->
+    <section class="page active" id="page-overview">
+      <div class="page-head">
+        <h1>Overview</h1>
+        <p>Your controller, active profile and connection status at a glance.</p>
+      </div>
+      <div class="page-body">
+        <div class="banner" id="banner">
+          <div class="banner-title" id="banner-title">Starting…</div>
+          <div class="banner-text" id="banner-text">Looking for your controller.</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="eyebrow">Selected controller</div>
+            <div class="card-title-lg">Voyee S08</div>
+            <div class="hero-pad"><svg viewBox="0 0 400 260" class="pad-svg" id="pad-overview"></svg></div>
+            <div class="card-foot" id="ov-conn-foot">Bluetooth connection</div>
+          </div>
+          <div class="card">
+            <div class="eyebrow">Active profile</div>
+            <div class="card-title-lg accent">Default</div>
+            <p class="muted-lg">Your mappings, deadzones and options are saved in this profile.</p>
+            <div class="eyebrow mt">Output to games</div>
+            <div class="value-md" id="ov-output">Xbox 360</div>
+            <div class="stack mt">
+              <button class="btn primary full" data-go="mapping">Edit Active Profile</button>
+              <button class="btn outline full" data-go="device">Device Details</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="card stat">
+            <div class="eyebrow">Battery</div>
+            <div class="stat-value accent" id="ov-batt">--</div>
+            <div class="batt-bars" id="ov-batt-bars"><i></i><i></i><i></i><i></i></div>
+            <div class="stat-note" id="ov-batt-note">Reported in 4 steps by the controller</div>
+          </div>
+          <div class="card stat">
+            <div class="eyebrow">Connection</div>
+            <div class="stat-value" id="ov-conn">--</div>
+            <div class="stat-note" id="ov-conn-note">&nbsp;</div>
+          </div>
+          <div class="card stat">
+            <div class="eyebrow">Input report interval</div>
+            <div class="stat-value sm" id="ov-rate">--</div>
+            <div class="stat-note">Set by the controller's Bluetooth link</div>
+          </div>
+          <div class="card stat">
+            <div class="eyebrow">Processing latency</div>
+            <div class="stat-value sm" id="ov-proc">--</div>
+            <div class="stat-note">Report received → virtual pad updated</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Controller Controls</div>
+          <p class="muted">Turn the virtual controller on or off and choose how face buttons are mapped.</p>
+          <div class="row-setting">
+            <div><div class="rs-title">Virtual Xbox 360 controller</div><div class="rs-sub">What games see. Turn off to release the virtual pad.</div></div>
+            <label class="switch"><input type="checkbox" data-setting="enabled" /><span></span></label>
+          </div>
+          <div class="row-setting">
+            <div><div class="rs-title">Swap A/B and X/Y</div><div class="rs-sub">Map by button position (Nintendo layout) instead of printed label.</div></div>
+            <label class="switch"><input type="checkbox" data-setting="swap_ab_xy" /><span></span></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE INPUT -->
+    <section class="page" id="page-live">
+      <div class="page-head">
+        <h1>Live Input</h1>
+        <p>Everything the controller sends, decoded in real time.</p>
+      </div>
+      <div class="page-body">
+        <div class="card">
+          <div class="live-pad"><svg viewBox="0 0 400 260" class="pad-svg" id="pad-live"></svg></div>
+          <div class="chips" id="live-chips"><span class="chip dim">No buttons pressed</span></div>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="eyebrow">Left stick</div>
+            <svg class="stick-plot" viewBox="-110 -110 220 220" id="plot-L"></svg>
+            <div class="mono small" id="live-L">--</div>
+          </div>
+          <div class="card">
+            <div class="eyebrow">Right stick</div>
+            <svg class="stick-plot" viewBox="-110 -110 220 220" id="plot-R"></svg>
+            <div class="mono small" id="live-R">--</div>
+          </div>
+          <div class="card">
+            <div class="eyebrow">Triggers</div>
+            <div class="trig"><span>LT (ZL)</span><div class="trig-bar"><i id="trig-L"></i></div></div>
+            <div class="trig"><span>RT (ZR)</span><div class="trig-bar"><i id="trig-R"></i></div></div>
+            <p class="muted small mt">The S08 reports triggers as on/off over Bluetooth, so they go straight from 0 to full.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STICK TUNING -->
+    <section class="page" id="page-sticks">
+      <div class="page-head">
+        <h1>Stick Tuning</h1>
+        <p>Deadzones for each stick. The dashed ring is the deadzone; the dot is the output games receive.</p>
+      </div>
+      <div class="page-body">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Left stick</div>
+            <svg class="stick-plot big" viewBox="-110 -110 220 220" id="tune-L"></svg>
+            <div class="slider-row"><label>Deadzone</label><input type="range" min="0" max="30" step="1" data-setting-pct="deadzone_left" /><output></output></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Right stick</div>
+            <svg class="stick-plot big" viewBox="-110 -110 220 220" id="tune-R"></svg>
+            <div class="slider-row"><label>Deadzone</label><input type="range" min="0" max="30" step="1" data-setting-pct="deadzone_right" /><output></output></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="slider-row"><label>Outer deadzone (both sticks)</label><input type="range" min="0" max="15" step="1" data-setting-pct="outer_deadzone" /><output></output></div>
+          <p class="muted small">Lets the stick reach 100% output slightly before the physical edge.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAPPING -->
+    <section class="page" id="page-mapping">
+      <div class="page-head">
+        <h1>Button Mapping</h1>
+        <p>Default profile. Every input below was measured from your controller's own reports.</p>
+      </div>
+      <div class="page-body">
+        <div class="card">
+          <div class="row-setting">
+            <div><div class="rs-title">Swap A/B and X/Y</div><div class="rs-sub">Off = by printed label (S08 "A" → Xbox A). On = by position.</div></div>
+            <label class="switch"><input type="checkbox" data-setting="swap_ab_xy" /><span></span></label>
+          </div>
+          <div class="row-setting">
+            <div><div class="rs-title">Capture button sends</div><div class="rs-sub">The Xbox 360 pad has no capture button, so you choose.</div></div>
+            <select data-setting="capture_action">
+              <option value="none">Nothing</option>
+              <option value="guide">Guide (Xbox button)</option>
+              <option value="back">Back</option>
+              <option value="start">Start</option>
+            </select>
+          </div>
+        </div>
+        <div class="card">
+          <table class="map-table">
+            <thead><tr><th>Voyee S08</th><th>Report signal</th><th>Xbox 360 output</th><th></th></tr></thead>
+            <tbody id="map-body"></tbody>
+          </table>
+          <p class="muted small mt">M1 / M2 back buttons: the controller itself reports them as L / R, so they follow LB / RB.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEVICE -->
+    <section class="page" id="page-device">
+      <div class="page-head">
+        <h1>Device Details</h1>
+        <p>Raw information from the Bluetooth HID connection.</p>
+      </div>
+      <div class="page-body">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Device</div>
+            <dl class="kv" id="dev-kv"></dl>
+          </div>
+          <div class="card">
+            <div class="card-title">Battery & status</div>
+            <dl class="kv" id="dev-batt"></dl>
+            <p class="muted small mt">Battery is read from the high 4 bits of byte 2 (level 0–4, odd = charging). Measured on your S08: it read 8 (full) and later 6.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Last input report <span class="muted small">(changed bytes glow)</span></div>
+          <div class="hexgrid" id="hexgrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page" id="page-settings">
+      <div class="page-head">
+        <h1>Settings</h1>
+        <p>How Voyee Port behaves on your PC.</p>
+      </div>
+      <div class="page-body">
+        <div class="card">
+          <div class="row-setting">
+            <div><div class="rs-title">Minimize to tray</div><div class="rs-sub">The — button hides the window to the system tray (notification area). Off = normal taskbar minimize.</div></div>
+            <label class="switch"><input type="checkbox" data-setting="minimize_to_tray" /><span></span></label>
+          </div>
+          <div class="row-setting">
+            <div><div class="rs-title">Close to tray</div><div class="rs-sub">The ✕ button keeps the controller working in the background. Quit from the tray menu.</div></div>
+            <label class="switch"><input type="checkbox" data-setting="close_to_tray" /><span></span></label>
+          </div>
+          <div class="row-setting">
+            <div><div class="rs-title">Start minimized</div><div class="rs-sub">Open straight into the tray.</div></div>
+            <label class="switch"><input type="checkbox" data-setting="start_minimized" /><span></span></label>
+          </div>
+          <div class="row-setting">
+            <div><div class="rs-title">Start with Windows</div><div class="rs-sub">Launch in the tray when you sign in.</div></div>
+            <label class="switch"><input type="checkbox" data-setting="start_with_windows" /><span></span></label>
+          </div>
+          <div class="err" id="settings-err"></div>
+        </div>
+        <div class="card">
+          <div class="row-setting">
+            <div><div class="rs-title">Quit Voyee Port</div><div class="rs-sub">Removes the virtual controller and exits completely.</div></div>
+            <button class="btn danger" id="quit-btn">Quit</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="page" id="page-about">
+      <div class="page-head">
+        <h1>About &amp; Help</h1>
+        <p>Voyee Port <span id="about-ver"></span>. A Bluetooth driver bridge for the Voyee S08.</p>
+      </div>
+      <div class="page-body">
+        <div class="card prose">
+          <div class="card-title">How it works</div>
+          <p>Over Bluetooth the S08 presents itself as a "Pro Controller" and streams 64-byte input reports (ID 0x30) at about 60 Hz. Windows has no driver for that format, so Voyee Port reads the reports directly, decodes them using the layout measured from your controller, and feeds a virtual Xbox 360 controller through ViGEmBus.</p>
+          <div class="card-title mt">Tips</div>
+          <ul>
+            <li>Only run one copy of a controller bridge at a time; otherwise games see two pads.</li>
+            <li>If a game sees the S08 twice, hide the original device with HidHide.</li>
+            <li>The tray icon tooltip shows connection and battery. Right-click it for the menu.</li>
+          </ul>
+          <div class="card-title mt">Files</div>
+          <dl class="kv" id="about-kv"></dl>
+        </div>
+        <div class="card">
+          <div class="card-title">Built by</div>
+          <div class="row-setting">
+            <div><div class="rs-title">osm-zrl</div><div class="rs-sub">github.com/osm-zrl/VoyeeS08Port</div></div>
+            <button class="btn outline" id="github-btn">GitHub page ↗</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ status bar ============ -->
+<footer class="statusbar">
+  <div class="sb-left">
+    <span class="sb-brand">VOYEE PORT</span><span class="badge">v1</span>
+    <span class="sb-dot" id="sb-dot"></span>
+    <span id="sb-service">Service: Running</span>
+    <span class="sb-sep">|</span>
+    <span id="sb-ctrls">Controllers: 0 Connected</span>
+    <span class="sb-sep">|</span>
+    <span id="sb-pad">Virtual pad: off</span>
+  </div>
+  <div class="sb-right">
+    <button class="btn outline" data-go="about">About &amp; Help</button>
+    <button class="btn primary" id="svc-btn">Stop</button>
+  </div>
+</footer>
+
+<!-- shared controller body shape -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="pad-grad" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#3a2a8c"/><stop offset=".55" stop-color="#2a1f6e"/><stop offset="1" stop-color="#3b3fa8"/></linearGradient>
+    <linearGradient id="rgb-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f472b6"/><stop offset=".35" stop-color="#facc15"/><stop offset=".65" stop-color="#34d399"/><stop offset="1" stop-color="#60a5fa"/></linearGradient>
+    <path id="pad-shape" d="M118 52C150 44 250 44 282 52C330 62 362 92 372 140C384 196 378 236 344 246C316 254 298 232 284 208C270 186 250 182 200 182C150 182 130 186 116 208C102 232 84 254 56 246C22 236 16 196 28 140C38 92 70 62 118 52Z"/>
+  </defs>
+</svg>
+
+<script src="app.js"></script>
+</body>
+</html>
